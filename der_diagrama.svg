@@ -1,0 +1,61 @@
+<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
+  <defs>
+    <marker id="crow" markerWidth="14" markerHeight="14" refX="10" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#55607A" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="380" fill="#EEF1F5"/>
+
+  <!-- TURMAS -->
+  <g>
+    <rect x="30" y="40" width="220" height="150" rx="8" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="1.5"/>
+    <rect x="30" y="40" width="220" height="34" rx="8" fill="#1B2A4A"/>
+    <text x="140" y="63" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">TURMAS</text>
+    <text x="42" y="94" font-size="12.5" fill="#1B2A4A">PK  id_turma</text>
+    <text x="42" y="115" font-size="12.5" fill="#1B2A4A">    nome_turma</text>
+    <text x="42" y="136" font-size="12.5" fill="#1B2A4A">    turno</text>
+    <text x="42" y="157" font-size="12.5" fill="#1B2A4A">    ano_letivo</text>
+  </g>
+
+  <!-- ALUNOS -->
+  <g>
+    <rect x="340" y="40" width="240" height="192" rx="8" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="1.5"/>
+    <rect x="340" y="40" width="240" height="34" rx="8" fill="#1B2A4A"/>
+    <text x="460" y="63" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">ALUNOS</text>
+    <text x="352" y="94" font-size="12.5" fill="#1B2A4A">PK  id_aluno</text>
+    <text x="352" y="115" font-size="12.5" fill="#1B2A4A">    nome</text>
+    <text x="352" y="136" font-size="12.5" fill="#1B2A4A">    email</text>
+    <text x="352" y="157" font-size="12.5" fill="#1B2A4A">    matricula</text>
+    <text x="352" y="178" font-size="12.5" fill="#1B2A4A">    data_matricula</text>
+    <text x="352" y="199" font-size="12.5" fill="#B4842E">FK  id_turma</text>
+  </g>
+
+  <!-- NOTAS -->
+  <g>
+    <rect x="650" y="40" width="220" height="128" rx="8" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="1.5"/>
+    <rect x="650" y="40" width="220" height="34" rx="8" fill="#1B2A4A"/>
+    <text x="760" y="63" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">NOTAS</text>
+    <text x="662" y="94" font-size="12.5" fill="#1B2A4A">PK  id_nota</text>
+    <text x="662" y="115" font-size="12.5" fill="#B4842E">FK  id_aluno</text>
+    <text x="662" y="136" font-size="12.5" fill="#1B2A4A">    disciplina</text>
+    <text x="662" y="157" font-size="12.5" fill="#1B2A4A">    nota</text>
+  </g>
+
+  <!-- relationships -->
+  <line x1="250" y1="115" x2="340" y2="115" stroke="#55607A" stroke-width="1.5" marker-end="url(#crow)"/>
+  <text x="270" y="105" font-size="11" fill="#55607A">1 : N</text>
+
+  <line x1="580" y1="115" x2="650" y2="115" stroke="#55607A" stroke-width="1.5" marker-end="url(#crow)"/>
+  <text x="600" y="105" font-size="11" fill="#55607A">1 : N</text>
+
+  <text x="450" y="270" font-size="13" fill="#1B2A4A" text-anchor="middle" font-weight="600">
+    DER — Modelo Relacional da base escola_db
+  </text>
+  <text x="450" y="292" font-size="11.5" fill="#55607A" text-anchor="middle">
+    Uma turma possui vários alunos; um aluno possui várias notas (uma por disciplina).
+  </text>
+  <text x="450" y="312" font-size="11.5" fill="#55607A" text-anchor="middle">
+    A média final é calculada dinamicamente via SQL: AVG(notas.nota) agrupado por aluno.
+  </text>
+</svg>

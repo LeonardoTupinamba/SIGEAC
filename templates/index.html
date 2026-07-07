@@ -1,0 +1,276 @@
+﻿{% extends "base.html" %} {% block title %}Sistema de Gestão Acadêmica{%
+endblock %} {% block content %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">SGC</span>
+      <div>
+        <h1>Sistema de Gestão Acadêmica</h1>
+        <p>Banco de Dados e visualização acadêmica</p>
+      </div>
+    </div>
+    <div class="brand-count">
+      {{ total }} matrícula{{ 's' if total != 1 else '' }} encontrada{{ 's' if
+      total != 1 else '' }}
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="view-switch card">
+    <div class="view-switch-inner">
+      <span class="view-switch-label">Visualização</span>
+      <div class="view-switch-actions">
+        <a
+          class="view-chip {% if view_mode == 'both' %}active{% endif %}"
+          href="{{ url_for('index', nome=filtros.nome, matricula=filtros.matricula, email=filtros.email, turma_id=filtros.turma_id, ordenar=filtros.ordenar, view='both') }}"
+          >Cards + Lista</a
+        >
+        <a
+          class="view-chip {% if view_mode == 'cards' %}active{% endif %}"
+          href="{{ url_for('index', nome=filtros.nome, matricula=filtros.matricula, email=filtros.email, turma_id=filtros.turma_id, ordenar=filtros.ordenar, view='cards') }}"
+          >Somente Cards</a
+        >
+        <a
+          class="view-chip {% if view_mode == 'list' %}active{% endif %}"
+          href="{{ url_for('index', nome=filtros.nome, matricula=filtros.matricula, email=filtros.email, turma_id=filtros.turma_id, ordenar=filtros.ordenar, view='list') }}"
+          >Somente Lista</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="filters card">
+    <form method="get" class="filters-form">
+      <div class="field">
+        <label for="nome">Nome</label>
+        <input
+          type="text"
+          id="nome"
+          name="nome"
+          placeholder="Buscar por nome..."
+          value="{{ filtros.nome }}"
+        />
+      </div>
+      <div class="field">
+        <label for="matricula">Matrícula (ID)</label>
+        <input
+          type="text"
+          id="matricula"
+          name="matricula"
+          placeholder="Ex: 1024"
+          value="{{ filtros.matricula }}"
+        />
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input
+          type="text"
+          id="email"
+          name="email"
+          placeholder="Buscar por e-mail..."
+          value="{{ filtros.email }}"
+        />
+      </div>
+      <div class="field">
+        <label for="turma_id">Turma</label>
+        <select id="turma_id" name="turma_id">
+          <option value="">Todas as turmas</option>
+          {% for t in turmas %}
+          <option
+            value="{{ t.id_turma }}"
+            {%
+            if
+            filtros.turma_id
+            is
+            not
+            none
+            and
+            filtros.turma_id|string == t.id_turma|string
+            %}selected{%
+            endif
+            %}
+          >
+            {{ t.nome_turma }} &middot; {{ t.nome_curso }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="ordenar">Ordenar por</label>
+        <select id="ordenar" name="ordenar">
+          {% for key, opt in order_options.items() %}
+          <option
+            value="{{ key }}"
+            {%
+            if
+            filtros.ordenar == key
+            %}selected{%
+            endif
+            %}
+          >
+            {{ opt[0] }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-actions">
+        <input type="hidden" name="view" value="{{ view_mode }}" />
+        <button type="submit">Filtrar</button>
+        <a href="{{ url_for('index', view=view_mode) }}" class="link-reset"
+          >Limpar</a
+        >
+      </div>
+    </form>
+  </section>
+
+  <section class="results">
+    {% if error_message %}
+    <div class="empty card">
+      <p><strong>Erro de conexão:</strong> {{ error_message }}</p>
+    </div>
+    {% elif matriculas|length == 0 %}
+    <div class="empty card">
+      <p>Nenhum aluno encontrado com os filtros aplicados.</p>
+      <a href="{{ url_for('index') }}" class="link-reset"
+        >Ver todos os alunos</a
+      >
+    </div>
+    {% else %}
+    <div class="view-help">
+      <p>
+        Visualização atual: {% if show_cards and show_list %} cards + lista {%
+        elif show_cards %} apenas cards {% elif show_list %} apenas lista {%
+        else %} nenhuma (ative no topo do template) {% endif %}
+      </p>
+    </div>
+
+    {% if show_cards %}
+    <div class="grid">
+      {% for m in matriculas %}
+      <article class="student-card">
+        <div class="student-head">
+          <div>
+            <h2>{{ m.nome }}</h2>
+            <p class="muted">{{ m.email }} &middot; {{ m.cidade }}</p>
+          </div>
+          {% if m.media_final is none %}
+          <span class="badge badge-neutral">Sem notas</span>
+          {% elif m.media_final >= 6 %}
+          <span class="badge badge-ok"
+            >Aprovado &middot; {{ "%.2f"|format(m.media_final) }}</span
+          >
+          {% else %}
+          <span class="badge badge-warn"
+            >Abaixo da média &middot; {{ "%.2f"|format(m.media_final) }}</span
+          >
+          {% endif %}
+        </div>
+
+        <dl class="student-meta">
+          <div>
+            <dt>Matrícula</dt>
+            <dd>#{{ m.id_matricula }} &middot; {{ m.status }}</dd>
+          </div>
+          <div>
+            <dt>Turma</dt>
+            <dd>{{ m.nome_turma }} ({{ m.turno }})</dd>
+          </div>
+          <div>
+            <dt>Data de matrícula</dt>
+            <dd>{{ m.data_matricula }}</dd>
+          </div>
+          <div>
+            <dt>Curso</dt>
+            <dd>{{ m.nome_curso }}</dd>
+          </div>
+          <div>
+            <dt>Professor</dt>
+            <dd>{{ m.nome_professor }}</dd>
+          </div>
+          <div>
+            <dt>Período</dt>
+            <dd>{{ m.periodo }}</dd>
+          </div>
+        </dl>
+
+        {% if m.media_final is not none %}
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th>Nota 1</th>
+              <th>Nota 2</th>
+              <th>Nota 3</th>
+              <th>Média</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                {{ "%.1f"|format(m.nota1) if m.nota1 is not none else '-' }}
+              </td>
+              <td>
+                {{ "%.1f"|format(m.nota2) if m.nota2 is not none else '-' }}
+              </td>
+              <td>
+                {{ "%.1f"|format(m.nota3) if m.nota3 is not none else '-' }}
+              </td>
+              <td>
+                <strong
+                  >{{ "%.2f"|format(m.media_final) if m.media_final is not none
+                  else '-' }}</strong
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        {% else %}
+        <p class="muted small">Nenhuma nota lançada ainda.</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %} {% if show_list %}
+    <div class="list-wrapper card">
+      <table class="students-list">
+        <thead>
+          <tr>
+            <th>Matrícula</th>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Cidade</th>
+            <th>Turma</th>
+            <th>Curso</th>
+            <th>Professor</th>
+            <th>Média</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in matriculas %}
+          <tr>
+            <td>#{{ m.id_matricula }}</td>
+            <td>{{ m.nome }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.cidade }}</td>
+            <td>{{ m.nome_turma }} ({{ m.turno }})</td>
+            <td>{{ m.nome_curso }}</td>
+            <td>{{ m.nome_professor }}</td>
+            <td>
+              {{ "%.2f"|format(m.media_final) if m.media_final is not none else
+              "-" }}
+            </td>
+            <td>{{ m.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %} {% endif %}
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Aplicação de consulta &middot; dados somente leitura da base escola_db</p>
+</footer>
+{% endblock %}
